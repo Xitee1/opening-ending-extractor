@@ -23,6 +23,13 @@ def test_check_dependencies_reports_missing_binaries(monkeypatch) -> None:
     cli.check_dependencies("extract")  # smartcut present -> no exit
 
 
+def test_check_dependencies_audio_lang_needs_ffmpeg(monkeypatch) -> None:
+    monkeypatch.setattr(cli.shutil, "which", lambda b: None if b == "ffmpeg" else f"/usr/bin/{b}")
+    cli.check_dependencies("extract")  # without --audio-lang ffmpeg is not needed
+    with pytest.raises(SystemExit, match="ffmpeg"):
+        cli.check_dependencies("extract", "jpn")
+
+
 def test_build_config_defaults(tmp_path: Path) -> None:
     args = cli.build_parser().parse_args(["run", str(tmp_path)])
     cfg = cli.build_config(args)
@@ -60,6 +67,13 @@ def test_build_config_overrides(tmp_path: Path) -> None:
     assert cfg.tail_seconds == 280
     assert cfg.file_glob == "*.mp4"
     assert cfg.titles == {"OP1": "R-O-C-K-S"}
+
+
+def test_build_config_audio_lang(tmp_path: Path) -> None:
+    args = cli.build_parser().parse_args(["extract", str(tmp_path), "--audio-lang", "jpn"])
+    assert cli.build_config(args).audio_lang == "jpn"
+    args = cli.build_parser().parse_args(["run", str(tmp_path)])
+    assert cli.build_config(args).audio_lang is None
 
 
 def test_load_titles_rejects_invalid_content(tmp_path: Path) -> None:

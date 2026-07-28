@@ -73,10 +73,10 @@ opening-ending-extractor fingerprint /media/anime/show --workers 8
 opening-ending-extractor detect /media/anime/show --only OP
 ```
 
-Review/adjust `detection.json`, then cut:
+Review/adjust `detection.json`, then cut — keeping only the Japanese audio track:
 
 ```bash
-opening-ending-extractor extract /media/anime/show
+opening-ending-extractor extract /media/anime/show --audio-lang jpn
 ```
 
 Intros/outros at unusual positions (fingerprint whole episodes):
@@ -105,6 +105,7 @@ opening-ending-extractor detect /media/anime/show --titles titles.json
 | `--workers N` | fingerprint, run | 2 | Parallel fpcalc processes. HDD/NAS: 1–2 (more causes seek thrashing), SSD/NVMe: 8+ |
 | `--abs SPEC` | fingerprint, run | all | Only fingerprint these absolute episode numbers, e.g. `12,13,14` or `12-20` |
 | `--only OP\|ED` | detect, run | both | Detect only openings or only endings |
+| `--audio-lang LANG` | extract, run | all tracks | Keep only audio tracks with this language tag (ISO 639-2, e.g. `jpn`, `ger`) in the extracts, dropped losslessly via ffmpeg remux. If no track matches, all tracks are kept |
 | `--titles JSON` | detect, run | — | JSON file mapping segment keys to display titles, e.g. `{"OP1": "R-O-C-K-S"}` |
 
 ### Output

@@ -27,9 +27,12 @@ REQUIRED_BINARIES = {
 }
 
 
-def check_dependencies(command: str) -> None:
+def check_dependencies(command: str, audio_lang: str | None = None) -> None:
     """Fail early with a clear message instead of a traceback mid-run."""
-    missing = [b for b in REQUIRED_BINARIES.get(command, []) if shutil.which(b) is None]
+    needed = list(REQUIRED_BINARIES.get(command, []))
+    if audio_lang:
+        needed += ["ffprobe", "ffmpeg"]
+    missing = [b for b in dict.fromkeys(needed) if shutil.which(b) is None]
     if missing:
         raise SystemExit(
             "Missing required programs: " + ", ".join(missing) + "\n"
@@ -135,6 +138,16 @@ def build_parser() -> argparse.ArgumentParser:
         help='JSON file mapping segment keys to display titles, e.g. {"OP1": "R-O-C-K-S"}.',
     )
 
+    extract_opts = argparse.ArgumentParser(add_help=False)
+    extract_opts.add_argument(
+        "--audio-lang",
+        default=None,
+        metavar="LANG",
+        help="Keep only audio tracks with this language tag (ISO 639-2, e.g. 'jpn', 'ger')"
+        " in the extracted files, dropped losslessly via ffmpeg remux."
+        " If no track matches, all tracks are kept.",
+    )
+
     parser = argparse.ArgumentParser(
         prog="opening-ending-extractor",
         description="Detect openings/endings via audio fingerprinting and extract them"
@@ -153,10 +166,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="Detect OP/ED groups and episode ranges -> detection.json.",
     )
     sub.add_parser(
-        "extract", parents=[common], help="Cut the segments from detection.json frame-accurately."
+        "extract",
+        parents=[common, extract_opts],
+        help="Cut the segments from detection.json frame-accurately.",
     )
     sub.add_parser(
-        "run", parents=[common, fingerprint_opts, detect_opts], help="All three steps in sequence."
+        "run",
+        parents=[common, fingerprint_opts, detect_opts, extract_opts],
+        help="All three steps in sequence.",
     )
     return parser
 
@@ -174,12 +191,14 @@ def build_config(args: argparse.Namespace) -> Config:
         cfg.tail_seconds = args.tail_seconds
     if getattr(args, "titles", None):
         cfg.titles = load_titles(Path(args.titles))
+    if getattr(args, "audio_lang", None):
+        cfg.audio_lang = args.audio_lang
     return cfg
 
 
 def main(argv: list[str] | None = None) -> None:
     args = build_parser().parse_args(argv)
-    check_dependencies(args.command)
+    check_dependencies(args.command, getattr(args, "audio_lang", None))
     cfg = build_config(args)
 
     kinds: tuple[Kind, ...] = DEFAULT_KINDS

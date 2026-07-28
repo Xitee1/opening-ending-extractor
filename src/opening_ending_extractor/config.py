@@ -59,6 +59,9 @@ class Config:
     #: Optional display titles keyed by "<KIND><index>" in detection order,
     #: e.g. {"OP1": "R-O-C-K-S", "ED1": "Wind"}. Empty -> generic names.
     titles: dict[str, str] = field(default_factory=dict)
+    #: Keep only audio tracks with this language tag (ISO 639-2, e.g. "jpn")
+    #: in the extracted files. ``None`` keeps all tracks.
+    audio_lang: str | None = None
 
     @classmethod
     def for_root(cls, root: Path | str, out_dir: Path | str | None = None) -> Config:

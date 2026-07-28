@@ -28,17 +28,25 @@ Segments are named generically (`OP1`, `OP2`, … / `ED1`, `ED2`, … in order o
 
 ## Installation
 
-```bash
-pipx install opening-ending-extractor   # or: pip install opening-ending-extractor
-```
-
-From source:
+Install as an isolated CLI tool with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-git clone https://github.com/Xitee1/opening-ending-extractor
-cd opening-ending-extractor
-pip install -e .
+uv tool install git+https://github.com/Xitee1/opening-ending-extractor
 ```
+
+or with [pipx](https://pipx.pypa.io/):
+
+```bash
+pipx install git+https://github.com/Xitee1/opening-ending-extractor
+```
+
+Try it once without installing:
+
+```bash
+uvx --from git+https://github.com/Xitee1/opening-ending-extractor opening-ending-extractor run /media/anime/show
+```
+
+From a local checkout: `uv tool install .`
 
 ## Usage
 
@@ -129,7 +137,7 @@ groups = discover_groups("OP", episodes, Fingerprinter(cfg), cfg)
 ## Development
 
 ```bash
-uv sync            # or: pip install -e . --group dev
+uv sync
 uv run pytest
 uv run ruff check
 ```
